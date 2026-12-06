@@ -1,0 +1,30 @@
+# 工帳月誌
+
+繁體中文的個人出工與收支網站。使用 Supabase Auth 的電子郵件／密碼登入，資料存在 Supabase PostgreSQL；前端不保存密碼，也不以瀏覽器儲存空間代替資料庫。
+
+## 啟動與預覽
+
+1. Windows 雙擊 `start.cmd`，或在專案目錄執行 `node server.mjs`（建議 Node.js 22 以上）。Windows 啟動檔也支援一般安裝位置的 VS Code 內建執行環境。
+2. 開啟 <http://127.0.0.1:4173>。保持終端機開啟，按 `Ctrl+C` 可停止。請不要直接雙擊 `index.html`，ES 模組和信箱驗證轉址需要網站網址。
+3. 還沒接資料庫時，可按「先看範例月報」。這是當月的唯讀範例，不會登入、不會連線讀取私人紀錄，也不能儲存資料。
+
+## 連接你的 Supabase 專案
+
+1. 在 Supabase Dashboard 的 **SQL Editor** 開啟一個新查詢，貼上並執行 [supabase.sql](./supabase.sql) **一次**。它會在同一筆交易建立 `public.worklog_shifts`、`public.worklog_transactions`、索引和資料列安全性（RLS）規則。不會刪除既有資料表；若名稱已存在，請先確認原表結構，不要直接刪表。
+2. 在專案 **Connect** 或 **Settings → API Keys** 複製 **Publishable key**（`sb_publishable_…`，也支援舊版 `anon` key），貼到 [config.js](./config.js) 的 `supabasePublishableKey`。`supabaseUrl` 已依提供的專案網址填好，請與 Dashboard 的 **Project URL** 核對。**不要把 secret key、`service_role`、資料庫密碼或個人存取權杖放入前端。**
+3. 確認專案 **Data API** 已啟用且包含 `public` schema。在 **Authentication → Sign In / Providers** 啟用 Email 與新使用者註冊；建議保留 **Confirm email**。
+4. 在 **Authentication → URL Configuration** 設定 **Site URL**，並把實際驗證返回位置加入 **Redirect URLs**。本機使用 `http://127.0.0.1:4173/`；正式上線後改為你的 HTTPS 網址。建議從網站根網址開啟，並使用同一個網域、連接埠及路徑註冊與登入。
+5. 重新整理，註冊並依驗證信指示登入。第一個月報應為空白：可新增一筆出工及一筆收支，重新整理確認仍然存在，再用另一個帳戶確認看不到它們。
+
+### 月報的計算方式
+
+- 可依月份新增、編輯、刪除出工和收支。更改紀錄日期到另一個月時，儲存後會切換到該月。
+- 同一天多筆出工只計 **1 天**；工時累加，最小單位為 0.25 小時。每筆工資直接填預計金額，因此也能記半日工或包工。
+- 金額以整數新臺幣記錄。**預計工資不會自動計入收入**：確實收到款項時才登記收入，以免重複計算。當月結餘＝該月收入－該月支出，不是跨月累計。
+- 兩張表以 `user_id` 連到 `auth.users.id`。匿名角色沒有資料表權限，登入者也只能查詢、新增、更改、刪除自己的列。權限由資料庫執行，不依賴前端過濾。
+
+## 部署與測試
+
+正式部署只需把 `index.html`、`styles.css`、`config.js`、`app.mjs`、`database.mjs`、`ledger.mjs` 放在同一個 HTTPS 靜態網站目錄，並讓主機以 JavaScript MIME 類型提供 `.mjs`。不需要建置。設定完成後，瀏覽器會載入固定版本且有完整性校驗的 Supabase SDK（jsDelivr），並直接連到你的 Supabase 專案。
+
+在專案目錄執行 `node --test tests/ledger.test.mjs` 可檢查月份邊界、月報計算與分頁讀取，無須正式帳號或金鑰。
