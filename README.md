@@ -25,6 +25,12 @@
 
 ## 部署與測試
 
-正式部署只需把 `index.html`、`styles.css`、`config.js`、`app.mjs`、`database.mjs`、`ledger.mjs` 放在同一個 HTTPS 靜態網站目錄，並讓主機以 JavaScript MIME 類型提供 `.mjs`。不需要建置。設定完成後，瀏覽器會載入固定版本且有完整性校驗的 Supabase SDK（jsDelivr），並直接連到你的 Supabase 專案。
+`start.cmd` 只用於本機開發，正式網站的訪客不用執行它。
 
-在專案目錄執行 `node --test tests/ledger.test.mjs` 可檢查月份邊界、月報計算與分頁讀取，無須正式帳號或金鑰。
+**Vercel**：把本專案（包含 [vercel.json](./vercel.json) 與 [build.mjs](./build.mjs)）更新到正式站的部署來源。在該 Vercel 專案的 **Settings → Environment Variables** 確認 **Production** 有同一個 Supabase 專案的 `SUPABASE_URL` 與 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`。若已由 Supabase 整合加入，不用重新複製。部署這個新版本，Vercel 會執行 `node build.mjs`，將靜態網站與只含網址、公開金鑰的 `config.js` 輸出到 `dist`。缺少成對的設定或誤填私密金鑰時建置會失敗，不會把無法登入的版本當成成功部署。未使用環境變數時，也可使用已填妥的本機 `config.js` 作為建置來源。
+
+在 Supabase 的 **Authentication → URL Configuration** 把 **Site URL** 設為 `https://play.chenshop123.com.tw/`，並把同一網址加入 **Redirect URLs**。部署後先檢查 <https://play.chenshop123.com.tw/config.js> 不再回傳 404，再到首頁測試註冊與登入。
+
+其他靜態主機可不建置：把 `index.html`、`styles.css`、填妥的 `config.js`、`app.mjs`、`database.mjs`、`ledger.mjs` 放在同一個 HTTPS 網站目錄，並以 JavaScript MIME 類型提供 `.mjs`。瀏覽器會載入固定版本且有完整性校驗的 Supabase SDK（jsDelivr），並直接連到你的 Supabase 專案。
+
+在專案目錄執行 `node --test` 可檢查月報計算、分頁讀取及部署設定，無須正式帳號或金鑰。
