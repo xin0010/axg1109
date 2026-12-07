@@ -13,7 +13,10 @@ if (!url || !key) {
 const { supabaseUrl, supabasePublishableKey } = publicSettings(url, key);
 const out = new URL("./dist/", import.meta.url);
 await mkdir(out, { recursive: true });
-const files = ["index.html", "styles.css", "app.mjs", "database.mjs", "ledger.mjs"];
+const files = [
+  "index.html", "styles.css", "app.mjs", "database.mjs", "ledger.mjs",
+  "manifest.webmanifest", "app-icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png",
+];
 await Promise.all(files.map(file => copyFile(new URL(file, import.meta.url), new URL(file, out))));
 await writeFile(new URL("config.js", out),
   `export const supabaseUrl = ${JSON.stringify(supabaseUrl)};\n` +

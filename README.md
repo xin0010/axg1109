@@ -8,6 +8,15 @@
 2. 開啟 <http://127.0.0.1:4173>。保持終端機開啟，按 `Ctrl+C` 可停止。請不要直接雙擊 `index.html`，ES 模組和信箱驗證轉址需要網站網址。
 3. 還沒接資料庫時，可按「先看範例月報」。這是當月的唯讀範例，不會登入、不會連線讀取私人紀錄，也不能儲存資料。
 
+## 加到手機主畫面
+
+將新版部署後，用手機開啟 <https://play.chenshop123.com.tw/>（手機的 `127.0.0.1` 不是你的電腦）。
+
+- **iPhone / Safari**：點「分享」→「加入主畫面」。若有「以網頁 App 打開」選項，保持開啟，再點「加入」。
+- **Android / Chrome**：點右上角「⋮」→「安裝應用程式」或「加到主畫面」→「安裝」。
+
+手機圖示名稱為 **作者AXG SHOP**，從圖示開啟時會使用獨立視窗，不需要上架商店。帳本仍需連網登入。若要改預設名稱，請同步修改 [manifest.webmanifest](./manifest.webmanifest) 的 `name`、`short_name`，以及 [index.html](./index.html) 的 `apple-mobile-web-app-title`，再重新部署；手機若仍顯示舊名稱，可移除舊圖示後重新加入。
+
 ## 連接你的 Supabase 專案
 
 1. 在 Supabase Dashboard 的 **SQL Editor** 開啟一個新查詢，貼上並執行 [supabase.sql](./supabase.sql) **一次**。它會在同一筆交易建立 `public.worklog_shifts`、`public.worklog_transactions`、索引和資料列安全性（RLS）規則。不會刪除既有資料表；若名稱已存在，請先確認原表結構，不要直接刪表。
@@ -31,6 +40,6 @@
 
 在 Supabase 的 **Authentication → URL Configuration** 把 **Site URL** 設為 `https://play.chenshop123.com.tw/`，並把同一網址加入 **Redirect URLs**。部署後先檢查 <https://play.chenshop123.com.tw/config.js> 不再回傳 404，再到首頁測試註冊與登入。
 
-其他靜態主機可不建置：把 `index.html`、`styles.css`、填妥的 `config.js`、`app.mjs`、`database.mjs`、`ledger.mjs` 放在同一個 HTTPS 網站目錄，並以 JavaScript MIME 類型提供 `.mjs`。瀏覽器會載入固定版本且有完整性校驗的 Supabase SDK（jsDelivr），並直接連到你的 Supabase 專案。
+其他靜態主機可直接上傳 `node build.mjs` 產生的 `dist` 內容。若不建置，請將 `index.html`、`styles.css`、填妥的 `config.js`、`app.mjs`、`database.mjs`、`ledger.mjs`、`manifest.webmanifest`、`app-icon.svg`、`apple-touch-icon.png`、`icon-192.png`、`icon-512.png` 放在同一個 HTTPS 網站目錄，並以 JavaScript MIME 類型提供 `.mjs`。瀏覽器會載入固定版本且有完整性校驗的 Supabase SDK（jsDelivr），並直接連到你的 Supabase 專案。
 
 在專案目錄執行 `node --test` 可檢查月報計算、分頁讀取及部署設定，無須正式帳號或金鑰。

@@ -5,6 +5,9 @@ const assets = new Map([
   ["/", ["index.html", "text/html"]],
   ["/index.html", ["index.html", "text/html"]],
   ["/styles.css", ["styles.css", "text/css"]],
+  ["/manifest.webmanifest", ["manifest.webmanifest", "application/manifest+json"]],
+  ["/app-icon.svg", ["app-icon.svg", "image/svg+xml"]],
+  ...["apple-touch-icon.png", "icon-192.png", "icon-512.png"].map(name => [`/${name}`, [name, "image/png"]]),
   ...["app.mjs", "ledger.mjs", "database.mjs", "config.js"].map(name => [`/${name}`, [name, "text/javascript"]]),
 ]);
 const port = Number(process.env.PORT || 4173);
@@ -23,7 +26,7 @@ const server = createServer(async (request, response) => {
   try {
     const bytes = await readFile(new URL(asset[0], import.meta.url));
     response.writeHead(200, {
-      "Content-Type": `${asset[1]}; charset=utf-8`,
+      "Content-Type": asset[1].startsWith("text/") ? `${asset[1]}; charset=utf-8` : asset[1],
       "Content-Length": bytes.length,
       "Cache-Control": "no-store",
       "Referrer-Policy": "no-referrer",
