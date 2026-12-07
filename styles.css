@@ -25,6 +25,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .brand small { color: var(--muted); padding-left: 12px; border-left: 1px solid var(--line); }
 .account { gap: 12px; min-width: 0; font-size: .84rem; color: var(--muted); }
 #account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.launch-screen { display: none; }
+body:focus-within .launch-screen { visibility: hidden !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .launch-screen {
+    position: fixed; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: center;
+    gap: 6px; background: var(--bg); pointer-events: none; visibility: hidden;
+    animation: launch-fade 850ms ease-out;
+  }
+  .launch-screen .brand-mark { width: 68px; height: 68px; margin-bottom: 5px; border-radius: 17px; font-size: 2rem; animation: launch-book 420ms ease-out; }
+  .launch-screen strong { font-size: 1.55rem; letter-spacing: .08em; }
+  .launch-screen small { font: 700 .68rem ui-monospace, Consolas, monospace; letter-spacing: .16em; color: var(--muted); }
+  @keyframes launch-book { from { opacity: 0; transform: translateY(8px) rotate(-8deg) scale(.92); } to { opacity: 1; transform: none; } }
+  @keyframes launch-fade { 0%, 52% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+}
 .auth-layout { display: grid; grid-template-columns: 1.1fr 1fr; margin: clamp(32px, 6vh, 76px) auto; max-width: 1020px; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: var(--paper); box-shadow: 0 18px 55px #243c2e0c; }
 .cover { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: clamp(30px, 4.2vw, 60px); position: relative; isolation: isolate; overflow: hidden; color: #fffdf1; background-color: var(--forest); background-image: linear-gradient(90deg, #efffe808 1px, transparent 1px), linear-gradient(#efffe808 1px, transparent 1px); background-size: 30px 30px; }
 .cover::after { content: ""; position: absolute; z-index: -1; right: -140px; bottom: -180px; width: 490px; height: 490px; border: 1px solid #f4eac01a; border-radius: 50%; box-shadow: 0 0 0 34px #f2ebba08, 0 0 0 68px #f2ebba08; }
@@ -130,6 +144,10 @@ td.numeric, td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .footer b { color: #aa8251; }
 dialog { width: min(455px, calc(100% - 28px)); max-height: 90dvh; padding: 25px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); color: var(--ink); box-shadow: 0 18px 70px #0a291f30; }
 dialog::backdrop { background: #122e26a6; }
+.install-steps { margin: 0; font-size: .9rem; }
+.install-steps dt { color: var(--forest); font-weight: 700; }
+.install-steps dd { color: var(--muted); margin: 3px 0 0; }
+.install-steps dd + dt { margin-top: 12px; }
 .dialog-heading, .dialog-actions { justify-content: space-between; }
 .dialog-actions { justify-content: flex-end; gap: 8px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; padding: 0; border: 0; margin: 0; }
@@ -143,9 +161,9 @@ dialog::backdrop { background: #122e26a6; }
 }
 @media (max-width: 700px) {
   .shell { width: min(100% - 28px, 560px); }
-  .topbar-inner { min-height: 60px; }
+  .topbar-inner { min-height: 60px; flex-wrap: wrap; gap: 6px 12px; padding-block: 8px; }
   .brand small { display: none; }
-  .account { gap: 6px; }
+  .account { gap: 6px; max-width: 100%; margin-inline-start: auto; }
   .auth-layout { grid-template-columns: 1fr; margin: 18px auto 25px; border-radius: 16px; }
   .cover { padding: 23px; }
   .cover h1 { font-size: 2rem; margin: 10px 0 0; }

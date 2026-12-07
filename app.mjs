@@ -32,6 +32,53 @@ function message(id, text, error = false) {
   node.hidden = !text;
 }
 
+function setupInstall() {
+  const button = $("install-app");
+  const guide = $("install-dialog");
+  const standalone = window.matchMedia("(display-mode: standalone)");
+  let promptEvent = null, installed = false;
+
+  function sync() {
+    button.hidden = installed || standalone.matches || navigator.standalone === true;
+    if (button.hidden && guide.open) guide.close();
+  }
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    promptEvent = event;
+  });
+  window.addEventListener("appinstalled", () => {
+    installed = true;
+    promptEvent = null;
+    sync();
+  });
+  standalone.addEventListener?.("change", sync);
+  button.onclick = async () => {
+    message("install-error", "");
+    if (!promptEvent) {
+      guide.showModal();
+      return;
+    }
+    const request = promptEvent;
+    promptEvent = null;
+    button.disabled = true;
+    try {
+      await request.prompt();
+      await request.userChoice;
+      return;
+    } catch (error) {
+      console.warn("無法顯示系統安裝視窗：", error);
+      message("install-error", "系統安裝視窗未能開啟，請改用下列步驟。", true);
+    } finally {
+      button.disabled = false;
+    }
+    if (!button.hidden) {
+      button.focus();
+      guide.showModal();
+    }
+  };
+  sync();
+}
+
 function explain(error) {
   const known = {
     invalid_credentials: "電子郵件或密碼不正確。",
@@ -330,7 +377,7 @@ $("entry-table").onclick = event => {
   if (row) openRecord(row, button.dataset.action === "delete");
 };
 for (const button of document.querySelectorAll(".close-dialog")) button.onclick = () => button.closest("dialog").close();
-for (const dialog of document.querySelectorAll("dialog")) dialog.oncancel = event => { if (target?.busy) event.preventDefault(); };
+for (const id of ["entry-dialog", "delete-dialog"]) $(id).oncancel = event => { if (target?.busy) event.preventDefault(); };
 field("label").oninput = () => field("label").setCustomValidity("");
 
 async function submitRecord(event) {
@@ -391,4 +438,5 @@ async function initialize() {
   authControls();
   message("auth-message", setupMessage);
 }
+setupInstall();
 initialize();

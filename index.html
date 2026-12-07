@@ -21,6 +21,7 @@
     <symbol id="i-book" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 3v18m3-12h5m-5 4h5"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3"/></symbol>
     <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4L5 6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h15V8H5"/><path d="M20 12h-5v5h5"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
@@ -33,10 +34,18 @@
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-5 8-8 10-3-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/></symbol>
   </svg>
 
+  <div class="launch-screen" aria-hidden="true" inert>
+    <span class="brand-mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    <strong>工帳月誌</strong><small>FIELD LEDGER</small>
+  </div>
   <header class="topbar">
     <div class="shell topbar-inner">
       <div class="brand"><span class="brand-mark"><svg class="icon"><use href="#i-book"/></svg></span><span>工帳月誌</span><small>FIELD LEDGER</small></div>
-      <div class="account"><span id="account-name">個人工作手帳</span><button id="sign-out" class="quiet small" type="button" hidden>登出</button></div>
+      <div class="account">
+        <span id="account-name">個人工作手帳</span>
+        <button id="install-app" class="quiet small" type="button" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-install"/></svg>安裝 App</button>
+        <button id="sign-out" class="quiet small" type="button" hidden>登出</button>
+      </div>
     </div>
   </header>
 
@@ -119,6 +128,22 @@
   </main>
   <footer class="shell footer"><span>工帳月誌 <b>/</b> FIELD LEDGER</span><span><svg class="icon"><use href="#i-shield"/></svg> 個人工作紀錄</span></footer>
 
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <form method="dialog" class="form-stack">
+      <div><span class="eyebrow">HOME SCREEN</span><h2 id="install-title">將月誌加入主畫面</h2></div>
+      <p id="install-error" class="notice error" role="alert" hidden></p>
+      <dl class="install-steps">
+        <dt>iPhone 或 iPad · Safari</dt>
+        <dd>點「分享」→「加入主畫面」→「加入」。若看到「以網頁 App 開啟」，請保持開啟。</dd>
+        <dt>Android · Chrome</dt>
+        <dd>點右上角「⋮」→「安裝應用程式」或「加到主畫面」，再確認安裝。</dd>
+        <dt>電腦 · Chrome 或 Edge</dt>
+        <dd>若網址列顯示安裝圖示，點選它即可安裝。</dd>
+      </dl>
+      <p class="muted hint">若你在 LINE 等 App 內瀏覽，請先用手機的 Safari 或 Chrome 開啟網站。</p>
+      <div class="dialog-actions"><button class="primary" type="submit" autofocus>知道了</button></div>
+    </form>
+  </dialog>
   <dialog id="entry-dialog" aria-labelledby="entry-title">
     <form id="entry-form" class="form-stack">
       <div class="dialog-heading"><div><span class="eyebrow">ENTRY &nbsp; / &nbsp; 紀錄</span><h2 id="entry-title"></h2></div><button class="icon-btn close-dialog" type="button" aria-label="關閉"><svg class="icon"><use href="#i-x"/></svg></button></div>
