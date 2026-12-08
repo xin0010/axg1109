@@ -1,4 +1,4 @@
-import { connect, readMonth, saveEntry, removeEntry } from "./database.mjs";
+import { connect, readMonth, saveEntry, removeEntry, sendBugReport } from "./database.mjs";
 import { localDay, validMonth, monthInfo, shiftMonth, money, summarize, sampleRecords } from "./ledger.mjs";
 
 const $ = id => document.getElementById(id);
@@ -30,6 +30,56 @@ function message(id, text, error = false) {
   node.textContent = text;
   node.classList.toggle("error", error);
   node.hidden = !text;
+}
+
+function loadConfig() {
+  return import("./config.js").catch(cause => {
+    throw new Error("無法載入網站設定檔 config.js。請管理員確認部署內容並重新部署；目前可先看範例月報。", { cause });
+  });
+}
+
+function setupBugReports() {
+  const dialog = $("report-dialog"), form = $("report-form"), send = $("send-report");
+  function reset() {
+    form.reset();
+    form.hidden = false;
+    $("report-success").hidden = true;
+    $("report-receipt").textContent = "";
+    message("report-error", "");
+  }
+  $("open-report").onclick = () => {
+    reset();
+    dialog.showModal();
+  };
+  $("open-report").hidden = false;
+  dialog.oncancel = event => { if (send.disabled) event.preventDefault(); };
+  dialog.onclose = () => { if (!dialog.open) reset(); };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (send.disabled) return;
+    for (const name of ["title", "details", "email"]) {
+      const input = form.elements.namedItem(name);
+      input.value = input.value.trim();
+    }
+    if (!form.reportValidity()) return;
+    const values = Object.fromEntries(new FormData(form));
+    send.disabled = form.inert = true;
+    send.textContent = "傳送中…";
+    message("report-error", "");
+    try {
+      const receipt = await sendBugReport(await loadConfig(), values);
+      form.reset();
+      form.hidden = true;
+      $("report-receipt").textContent = receipt;
+      $("report-success").hidden = false;
+      $("report-done").focus();
+    } catch (error) {
+      message("report-error", explain(error), true);
+    } finally {
+      send.disabled = form.inert = false;
+      send.textContent = "送出回報";
+    }
+  };
 }
 
 function setupInstall() {
@@ -422,9 +472,7 @@ async function initialize() {
   authControls();
   message("auth-message", setupMessage);
   try {
-    const { supabaseUrl, supabasePublishableKey } = await import("./config.js").catch(cause => {
-      throw new Error("無法載入網站設定檔 config.js。請管理員確認部署內容並重新部署；目前可先看範例月報。", { cause });
-    });
+    const { supabaseUrl, supabasePublishableKey } = await loadConfig();
     client = await connect(supabaseUrl, supabasePublishableKey);
     // Supabase holds an auth lock inside this callback; start data requests outside it.
     client.auth.onAuthStateChange((_event, session) => {
@@ -439,4 +487,5 @@ async function initialize() {
   message("auth-message", setupMessage);
 }
 setupInstall();
+setupBugReports();
 initialize();
