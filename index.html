@@ -126,8 +126,35 @@
       </div>
     </section>
   </main>
-  <footer class="shell footer"><span>工帳月誌 <b>/</b> FIELD LEDGER</span><span><svg class="icon"><use href="#i-shield"/></svg> 個人工作紀錄</span></footer>
+  <footer class="shell footer">
+    <span>工帳月誌 <b>/</b> FIELD LEDGER</span>
+    <button id="open-report" class="quiet small" type="button" aria-haspopup="dialog" hidden>回報問題</button>
+    <span><svg class="icon"><use href="#i-shield"/></svg> 個人工作紀錄</span>
+  </footer>
 
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <div class="form-stack">
+      <div><span class="eyebrow">BUG REPORT</span><h2 id="report-title">回報問題</h2></div>
+      <form id="report-form" method="post" class="form-stack">
+        <p class="hint">不需登入，內容只有管理者能查看。請勿填入密碼、驗證碼或私人帳本資料。</p>
+        <label>發生在哪裡？<select name="category" required>
+          <option value="" disabled selected>請選擇功能</option>
+          <option value="auth">登入或註冊</option><option value="work">出工表</option><option value="cash">收支明細</option>
+          <option value="install">安裝 App</option><option value="other">其他</option>
+        </select></label>
+        <label>問題標題<input name="title" maxlength="80" placeholder="例如：手機上按登入沒有反應" required></label>
+        <label>問題描述<textarea name="details" maxlength="2000" rows="4" placeholder="你做了哪些操作？原本預期什麼？實際看到了什麼？" required></textarea></label>
+        <label>聯絡信箱 <small>選填，只用於跟進這筆回報</small><input name="email" type="email" maxlength="254" autocomplete="email"></label>
+        <p id="report-error" class="notice error" role="alert" hidden></p>
+        <div class="dialog-actions"><button type="button" class="quiet close-dialog">取消</button><button id="send-report" class="primary" type="submit">送出回報</button></div>
+      </form>
+      <div id="report-success" class="form-stack" hidden>
+        <p role="status"><strong>已收到你的問題回報</strong></p>
+        <p>回報編號：<code id="report-receipt"></code></p>
+        <div class="dialog-actions"><button id="report-done" class="primary close-dialog" type="button">完成</button></div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="install-dialog" aria-labelledby="install-title">
     <form method="dialog" class="form-stack">
       <div><span class="eyebrow">HOME SCREEN</span><h2 id="install-title">將月誌加入主畫面</h2></div>
