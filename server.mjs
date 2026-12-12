@@ -7,6 +7,7 @@ const assets = new Map([
   ["/styles.css", ["styles.css", "text/css"]],
   ["/manifest.webmanifest", ["manifest.webmanifest", "application/manifest+json"]],
   ["/app-icon.svg", ["app-icon.svg", "image/svg+xml"]],
+  ["/launch.mp4", ["launch.mp4", "video/mp4"]],
   ...["apple-touch-icon.png", "icon-192.png", "icon-512.png"].map(name => [`/${name}`, [name, "image/png"]]),
   ...["app.mjs", "ledger.mjs", "database.mjs", "config.js"].map(name => [`/${name}`, [name, "text/javascript"]]),
 ]);
@@ -25,13 +26,29 @@ const server = createServer(async (request, response) => {
   }
   try {
     const bytes = await readFile(new URL(asset[0], import.meta.url));
-    response.writeHead(200, {
+    const headers = {
       "Content-Type": asset[1].startsWith("text/") ? `${asset[1]}; charset=utf-8` : asset[1],
-      "Content-Length": bytes.length,
       "Cache-Control": "no-store",
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff",
-    }).end(request.method === "HEAD" ? undefined : bytes);
+    };
+    let body = bytes, status = 200;
+    if (asset[1] === "video/mp4") {
+      headers["Accept-Ranges"] = "bytes";
+      const range = request.method === "GET" && /^bytes=(\d*)-(\d*)$/i.exec(request.headers.range || "");
+      if (range && (range[1] || range[2])) {
+        const start = range[1] ? Number(range[1]) : Math.max(0, bytes.length - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(Number(range[2]), bytes.length - 1) : bytes.length - 1;
+        if (start > end) {
+          response.writeHead(416, { ...headers, "Content-Range": `bytes */${bytes.length}` }).end();
+          return;
+        }
+        status = 206;
+        body = bytes.subarray(start, end + 1);
+        headers["Content-Range"] = `bytes ${start}-${end}/${bytes.length}`;
+      }
+    }
+    response.writeHead(status, { ...headers, "Content-Length": body.length }).end(request.method === "HEAD" ? undefined : body);
   } catch (error) {
     console.error(`讀取 ${asset[0]} 失敗：`, error.message);
     response.writeHead(500).end("Cannot read site file");

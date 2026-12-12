@@ -32,6 +32,53 @@ function message(id, text, error = false) {
   node.hidden = !text;
 }
 
+function playLaunch() {
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (motion.matches || document.hidden || document.body.matches(":focus-within")) return;
+  const video = $("launch-video");
+  const screen = video.parentElement;
+  const events = new AbortController();
+  const options = { signal: events.signal };
+  let deadline;
+
+  function watchProgress() {
+    clearTimeout(deadline);
+    deadline = setTimeout(finish, 2400);
+  }
+  function finish() {
+    events.abort();
+    clearTimeout(deadline);
+    screen.hidden = true;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+  video.addEventListener("playing", () => {
+    screen.hidden = false;
+    watchProgress();
+  }, options);
+  video.addEventListener("timeupdate", watchProgress, options);
+  video.addEventListener("ended", () => screen.classList.add("ending"), options);
+  screen.addEventListener("animationend", finish, options);
+  video.addEventListener("error", () => {
+    console.warn("無法播放開場影片，已略過。", video.error?.code);
+    finish();
+  }, options);
+  motion.addEventListener("change", finish, options);
+  for (const event of ["pointerdown", "keydown", "focusin", "visibilitychange"]) {
+    document.addEventListener(event, finish, { ...options, capture: true });
+  }
+  window.addEventListener("pagehide", finish, options);
+  watchProgress();
+  video.muted = true;
+  video.src = video.dataset.src;
+  video.play().catch(error => {
+    if (events.signal.aborted) return;
+    if (error.name !== "NotAllowedError") console.warn("開場影片播放失敗。", error);
+    finish();
+  });
+}
+
 function loadConfig() {
   return import("./config.js").catch(cause => {
     throw new Error("無法載入網站設定檔 config.js。請管理員確認部署內容並重新部署；目前可先看範例月報。", { cause });
@@ -486,6 +533,7 @@ async function initialize() {
   authControls();
   message("auth-message", setupMessage);
 }
+playLaunch();
 setupInstall();
 setupBugReports();
 initialize();
